@@ -30,8 +30,16 @@ lunar, lunisolar, ဥပုသ္, ဥပုသ်, ရက္ရာဇာ, ရ�
       // Required: ./javascript/ceMmDateTime.js
       //----------------------------------------------------------------------------
       //Start of UI ################################################################
-      var x = new ceMmTranslate();
-      var chron = new ceMmChronicle();
+      var x = new ceMmTranslate();<script src="path/to/mmcal.js"></script>
+<script>
+  if (typeof ceMmTranslate === "function") {
+    const translator = new ceMmTranslate();
+    const translated = translator.T("your mmcal string", "my-en");
+    console.log(translated);
+  } else {
+    console.error("ceMmTranslate is not loaded.");
+  }
+</script> var chron = new ceMmChronicle();
       var dt = new Date();
       //User Interface setting
       var uis = {
@@ -655,7 +663,7 @@ lunar, lunisolar, ဥပုသ္, ဥပုသ်, ရက္ရာဇာ, ရ�
     <script>
       initc();
       ceMmChronicleDataReady.then(() => {
-        chron = new ceMmChronicle();
+       /const chron = new ceMmChronicle();
         DisplayUI(0);
       });
     </script>
