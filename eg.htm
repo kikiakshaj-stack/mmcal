@@ -1,10 +1,11 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="description" content="Myanmar Calendar" />
     <meta name="keywords" content="Julian Date, Converter" />
     <meta name="author" content="Yan Naing Aye" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Myanmar Calendar</title>
     <link href="./html/play.css" rel="stylesheet" />
     <style type="text/css">
@@ -15,6 +16,7 @@
         text-align: left;
         line-height: 1.5;
         color: #7ece7e;
+        margin: 0;
       }
       a {
         text-decoration: none;
@@ -30,42 +32,42 @@
       }
       .CE {
         font-size: 18px;
-        font-family: 'Tharlon';
+        font-family: 'Tharlon', sans-serif;
         text-align: left;
         line-height: 1.5;
         color: #999999;
       }
       .GC {
         font-size: 18px;
-        font-family: 'Tharlon';
+        font-family: 'Tharlon', sans-serif;
         text-align: left;
         line-height: 1.5;
         color: #7ece7e;
       }
       .HC {
         font-size: 18px;
-        font-family: 'Tharlon';
+        font-family: 'Tharlon', sans-serif;
         text-align: left;
         line-height: 1.5;
         color: #cca6f2;
       }
       .SC {
         font-size: 18px;
-        font-family: 'Tharlon';
+        font-family: 'Tharlon', sans-serif;
         text-align: left;
         line-height: 1.5;
         color: #f2f1a6;
       }
       .YC {
         font-size: 18px;
-        font-family: 'Tharlon';
+        font-family: 'Tharlon', sans-serif;
         text-align: left;
         line-height: 1.5;
         color: #70a7f0;
       }
       .PC {
         font-size: 18px;
-        font-family: 'Tharlon';
+        font-family: 'Tharlon', sans-serif;
         text-align: left;
         line-height: 1.5;
         color: #f2a6a6;
@@ -83,12 +85,10 @@
       th {
         padding: 5px;
         font-size: 16px;
-        /*border: 1px solid #666666;*/
       }
       table {
-        /*border: 1px solid #666666; margin: 0px;*/
-        padding: 0px;
-        border-spacing: 0px;
+        padding: 0;
+        border-spacing: 0;
         border-collapse: collapse;
       }
       pre,
@@ -106,48 +106,65 @@
         border: 1px solid #333333;
       }
     </style>
+    <!-- Ensure ceMmTranslate and ceMmChronicle are loaded if separate from ceMmDateTime.js -->
+    <script src="./javascript/ceMmTranslate.js"></script>
+    <script src="./javascript/ceMmChronicle.js"></script>
     <script src="./javascript/ceMmDateTime.js"></script>
     <script type="text/javascript">
       function cal() {
-        var te = document.getElementById('calType');
-        var ct = te.value;
-        var ye = document.getElementById('y');
-        var yn = Number(ye.value);
-        ye.value = yn;
-        var me = document.getElementById('m');
-        var mn = Number(me.value);
-        me.value = mn;
-        var de = document.getElementById('d');
-        var dn = Number(de.value);
-        de.value = dn;
-        var jde = document.getElementById('jd');
-        var le = document.getElementById('langN');
-        var lang = le.value;
+        if (
+          typeof ceMmDateTime !== 'function' ||
+          typeof ceMmChronicle !== 'function' ||
+          typeof ceMmTranslate !== 'function'
+        ) {
+          console.error('Required Myanmar Calendar scripts are not loaded.');
+          return;
+        }
 
-        var mdt = new ceMmDateTime();
+        const ct = Number(document.getElementById('calType').value);
+        const ye = document.getElementById('y');
+        const yn = Number(ye.value);
+        ye.value = yn;
+
+        const me = document.getElementById('m');
+        const mn = Number(me.value);
+        me.value = mn;
+
+        const de = document.getElementById('d');
+        const dn = Number(de.value);
+        de.value = dn;
+
+        const jde = document.getElementById('jd');
+        const lang = Number(document.getElementById('langN').value);
+
+        const mdt = new ceMmDateTime();
         mdt.SetDateTime(yn, mn, dn, 12, 0, 0, mdt.tz, ct);
-        var str = "<p class='GC'>" + mdt.ToMString() + '<p/>';
-        str += "<p class='GC'>" + mdt.ToString('%W') + '<p/>';
-        str += "<p class='GC'>Sasana Year " + mdt.sy + '<p/>';
-        var sa = mdt.holidays;
-        str += "<p class='HC'>" + sa.join('<br/>') + '<p/>';
-        var t = mdt.sabbath;
-        str += "<p class='SC'>" + t + '<p/>';
-        t = mdt.yatyaza;
-        str += "<p class='YC'>" + t + '<p/>';
-        t = mdt.pyathada;
-        str += "<p class='PC'>" + t + '<p/>';
-        sa = mdt.holidays2;
-        str += "<p class='CE'>" + sa.join('<br/>') + '<p/>';
-        str += "<p class='CE'>Naga Head " + mdt.nagahle + ' Facing<p/>';
-        str += "<p class='CE'>Mahabote - " + mdt.mahabote + ' Born<p/>';
-        sa = mdt.astro;
-        str += "<p class='CE'>" + sa.join('<br/>') + '<p/>';
-        str += "<p class='CE'>" + mdt.my_name + ' Year<p/>';
-        var mmchro = new ceMmChronicle();
-        t = mmchro.chronicle(mdt.jdnl);
-        str += "<p class='CE'>" + t + '</p>';
-        var x = new ceMmTranslate();
+
+        let str = "<p class='GC'>" + mdt.ToMString() + '</p>';
+        str += "<p class='GC'>" + mdt.ToString('%W') + '</p>';
+        str += "<p class='GC'>Sasana Year " + mdt.sy + '</p>';
+
+        const sa = mdt.holidays || [];
+        str += "<p class='HC'>" + sa.join('<br/>') + '</p>';
+
+        str += "<p class='SC'>" + (mdt.sabbath || '') + '</p>';
+        str += "<p class='YC'>" + (mdt.yatyaza || '') + '</p>';
+        str += "<p class='PC'>" + (mdt.pyathada || '') + '</p>';
+
+        const sa2 = mdt.holidays2 || [];
+        str += "<p class='CE'>" + sa2.join('<br/>') + '</p>';
+        str += "<p class='CE'>Naga Head " + mdt.nagahle + ' Facing</p>';
+        str += "<p class='CE'>Mahabote - " + mdt.mahabote + ' Born</p>';
+
+        const astro = mdt.astro || [];
+        str += "<p class='CE'>" + astro.join('<br/>') + '</p>';
+        str += "<p class='CE'>" + mdt.my_name + ' Year</p>';
+
+        const mmchro = new ceMmChronicle();
+        const chronText = mmchro.chronicle(mdt.jdnl);
+        str += "<p class='CE'>" + chronText + '</p>';
+
+        const x = new ceMmTranslate();
         str = x.T(str, lang);
         str = '<p>' + mdt.ToString('%y-%M-%dd') + '</p>' + str;
         jde.innerHTML = str;
@@ -171,7 +188,6 @@
               />
             </td>
             <td>
-              <!--input type="number" id="m"  min="1" max="12"  value="10" onchange="cal()" style="width:80px;"-->
               <select id="m" onchange="cal()" style="width: 90px">
                 <option value="1">Jan</option>
                 <option value="2">Feb</option>
@@ -188,7 +204,6 @@
               </select>
             </td>
             <td>
-              <!--input type="number" id="d"  min="1" max="31"  value="25" onchange="cal()" style="width:80px;"-->
               <select id="d" onchange="cal()" style="width: 80px">
                 <option value="1">1</option>
                 <option value="2">2</option>
@@ -255,18 +270,11 @@
         <a href="./html/more.htm">More..</a>
       </div>
       <script type="text/javascript">
-        var dt = new Date();
-        var ye = document.getElementById('y');
-        var yn = dt.getFullYear();
-        ye.value = yn;
-        var me = document.getElementById('m');
-        var mn = 1 + dt.getMonth();
-        me.value = mn;
-        var de = document.getElementById('d');
-        var dn = dt.getDate();
-        de.value = dn;
+        const dt = new Date();
+        document.getElementById('y').value = dt.getFullYear();
+        document.getElementById('m').value = 1 + dt.getMonth();
+        document.getElementById('d').value = dt.getDate();
         cal();
-        ceMmChronicleDataReady.then(cal);
       </script>
     </div>
   </body>
